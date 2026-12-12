@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bajusz Bandi és a Makkexpressz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#FBF3E7;
+    --paper:#FFFDF8;
+    --ink:#4A3728;
+    --ink-soft:#8A7860;
+    --accent:#C0392B;
+    --accent-2:#2F7A4F;
+    --gold:#E8A33D;
+    --line:#E9DCC6;
+    --shadow: 0 18px 40px -18px rgba(74,55,40,0.35);
+    --font-display:'Baloo 2', ui-rounded, 'Segoe UI', sans-serif;
+    --font-body:'Nunito', 'Segoe UI', sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding-block: max(24px, env(safe-area-inset-top,0px)) max(32px, env(safe-area-inset-bottom,0px));
+    padding-left:16px;
+    padding-right:16px;
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(232,163,61,0.14), transparent 42%),
+      radial-gradient(circle at 92% 85%, rgba(47,122,79,0.10), transparent 40%);
+  }
+
+  .stagewrap{
+    max-width:640px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .eyebrow{
+    text-align:center;
+    font-family:var(--font-display);
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-size:0.78rem;
+    color:var(--accent-2);
+    margin:0;
+  }
+
+  .topbar{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
+  .backlink{
+    justify-self:start;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:0.95rem;
+    color:var(--accent-2);
+    text-decoration:none;
+    padding:6px 12px;
+    border-radius:999px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .backlink:hover{ background:#fff; }
+  .backlink:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+
+  .book{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .page-frame{ position:relative; }
+
+  .page{ display:flex; flex-direction:column; gap:0; }
+  .page[hidden]{ display:none; }
+
+  .illus{
+    margin:0;
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    background:#eee;
+  }
+  .illus img{ display:block; width:100%; height:auto; }
+
+  .story-text{
+    padding:18px 10px 6px;
+    text-align:center;
+  }
+  .story-text h2{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.28rem;
+    margin:0 0 8px;
+    color:var(--accent);
+    text-wrap:balance;
+  }
+  .story-text p{
+    font-size:1.05rem;
+    line-height:1.6;
+    margin:0 auto;
+    max-width:52ch;
+    color:var(--ink);
+  }
+  .story-text p + p{ margin-top:10px; }
+
+  .cover .story-text{ padding-top:14px; }
+  .cover h1, .hero h1{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:1.7rem;
+    line-height:1.15;
+    margin:0 0 8px;
+    color:var(--accent);
+    text-wrap:balance;
+  }
+  .cover .subtitle, .hero .subtitle{
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:1rem;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  .controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+  }
+  .navbtn{
+    width:52px; height:52px;
+    border-radius:50%;
+    border:none;
+    background:var(--accent-2);
+    color:#fff;
+    font-size:1.3rem;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow:0 8px 18px -8px rgba(47,122,79,0.6);
+    transition:transform 0.15s ease, opacity 0.15s ease;
+  }
+  .navbtn:hover:not(:disabled){ transform:translateY(-2px); }
+  .navbtn:active:not(:disabled){ transform:translateY(0); }
+  .navbtn:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .navbtn:disabled{ opacity:0.32; cursor:default; box-shadow:none; }
+
+  .dots{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; max-width:280px; }
+  .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--line);
+    border:none; padding:0; cursor:pointer;
+  }
+  .dot[aria-current="true"]{ background:var(--accent); transform:scale(1.3); }
+  .dot:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  .pagenum{
+    text-align:center;
+    font-family:var(--font-display);
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  /* mesék választó */
+  .hero{ text-align:center; padding:8px 0 4px; }
+  .hero .eyebrow{ margin-bottom:6px; }
+  .hero h1{ font-size:2rem; }
+  .storylist{ display:flex; flex-direction:column; gap:18px; }
+  .storycard{
+    display:flex; flex-direction:column;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    padding:14px;
+    text-decoration:none;
+    color:var(--ink);
+    transition:transform 0.15s ease;
+  }
+  .storycard:hover{ transform:translateY(-3px); }
+  .storycard:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
+  .storycard img{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; object-position:center 62%; border-radius:14px; border:1px solid var(--line); }
+  .storycard-body{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:14px 10px 6px; gap:4px; }
+  .storycard-num{
+    font-family:var(--font-display); font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
+    font-size:0.75rem; color:var(--accent-2);
+  }
+  .storycard-title{
+    font-family:var(--font-display); font-weight:800; font-size:1.4rem; line-height:1.15;
+    color:var(--accent); text-wrap:balance;
+  }
+  .storycard-sub{ font-weight:700; font-size:0.95rem; color:var(--ink-soft); }
+
+  @media (min-width:700px){
+    .stagewrap:has(.storylist){ max-width:900px; }
+    .storylist{ display:grid; grid-template-columns:1fr 1fr; }
+  }
+
+  @media (max-width:420px){
+    .topbar .eyebrow{ font-size:0.68rem; letter-spacing:0.05em; }
+    .backlink{ font-size:0.85rem; padding:5px 10px; }
+    .cover h1{ font-size:1.4rem; }
+    .hero h1{ font-size:1.6rem; }
+    .story-text h2{ font-size:1.12rem; }
+    .story-text p{ font-size:0.98rem; }
+    .navbtn{ width:46px; height:46px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .navbtn, .storycard{ transition:none; }
+  }
+
+</style>
+</head><body><div class="stagewrap">
+  <div class="topbar"><a class="backlink" href="./">← Mesék</a><p class="eyebrow">Bajusz Bandi történetei</p><span class="topbar-spacer"></span></div>
+
+  <div class="book">
+    <div class="page-frame">
+      <div class="pages">
+
+        <section class="page cover" data-page="0">
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_0.jpg" alt="A Makkexpressz az erdőben, a mozdonyban Vendel bácsi, a kocsikban Bandi, Anti, Tüsi, Tappancs és Puhi integetnek, fölöttük Csőri, a szarka repül">
+          </figure>
+          <div class="story-text">
+            <h1>Bajusz Bandi és a Makkexpressz</h1>
+            <p class="subtitle">Mese egy erdei kisvasútról, egy kincsgyűjtő szarkáról és egy varázssínről</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="1" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_1.jpg" alt="A Makkexpressz a manófalvi állomáson, a mozdonyban Vendel bácsi, a piros kocsiban Bandi a horgászbotjával és Anti, a sárgában Tüsi, a kékben Tappancs és Puhi" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Indul a Makkexpressz</h2>
+            <p>Szombat reggel volt. Manófalván, a Gombakapu melletti kis állomáson már gőzölgött a Makkexpressz. A mozdonya olyan volt, mint egy nagy, fényes makk, a kéménye vidáman pöfékelt.</p>
+            <p>A mozdonyban Vendel bácsi, az öreg vakond mozdonyvezető megigazította a kerek szemüvegét. – Beszállás! – kiáltotta.</p>
+            <p>Bandi és Anti a piros kocsiba ültek, Tüsi, a kis sün a sárgába, Tappancs és Puhi, a két nyuszi pedig a kékbe. Bandi a lába mellé tette a kis horgászbotját, mert egy manó sosem indul útnak horgászbot nélkül.</p>
+            <p>– Puff-puff-tütüüü! – és a vonat elindult.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="2" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_2.jpg" alt="A vonat egy tisztás mellett halad, egy szarvasmama és a pöttyös kisborja nézik, az utasok integetnek" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Az erdő csodái</h2>
+            <p>A Makkexpressz kanyarogva haladt a magas fák között. A napsugarak aranyló csíkokban hullottak a mohára, és mindenütt páfrányok bólogattak.</p>
+            <p>Egy tisztáson egy szarvasmama és a pöttyös kisborja legelészett. Felemelték a fejüket, és csodálkozva nézték a pöfékelő kis vonatot.</p>
+            <p>– Integessünk nekik! – kiáltotta Tüsi, és mindenki integetett. A kisborjú vidáman megcsóválta a farkát.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="3" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_3.jpg" alt="A vonat átdöcög a fahídon a vízesés mellett, messze elöl Csőri, a szarka egy sínszöget húz ki" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Ki ül a sínen?</h2>
+            <p>A vonat átdöcögött egy kis fahídon. Alatta csobogó patak futott, mellette ezüstösen csillogott egy vízesés. – Milyen gyönyörű! – sóhajtott Anti.</p>
+            <p>Senki sem vette észre, hogy messze elöl, a kanyarban egy fekete-fehér madár ül a sínen. Csőri, a szarka volt az. A csőrével éppen egy fényes sínszöget húzott ki a talpfából. – Micsoda kincs! – csacsogta, és elrepült vele.</p>
+            <p>Te észrevetted?</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="4" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_4.jpg" alt="A Makkexpressz lecsúszott a sínről, és a fűben áll; Bandi a sapkáját fogja, Tüsi szipog" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Zötty!</h2>
+            <p>A vonat a kanyarba ért. Zötty! – rázkódott meg minden kocsi. A meglazult sín elmozdult, és a Makkexpressz lassan, nagyon lassan lecsúszott róla. Megbillent, aztán puhán belehuppant a vastag mohába.</p>
+            <p>– Mindenki jól van? – kiáltotta Bandi. A nyuszik ijedten pislogtak, de nem esett bajuk. Csak Tüsi szipogott, mert lehorzsolta a térdét.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="5" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_5.jpg" alt="Anti bekötözi Tüsi térdét, Vendel bácsi a sínt vizsgálja, Bandi gondolkodik" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Mi történt?</h2>
+            <p>Anti elővette a gyógynövényes zacskójából a kamillás kenőcsöt, bekente Tüsi térdét, és egy puha útilapu-levelet kötött rá. – Már nem is fáj! – mosolygott Tüsi.</p>
+            <p>Vendel bácsi közben a sínt vizsgálta, az orra majdnem hozzáért a talpfához. – Ejnye! – csóválta a fejét. – Eltűntek a sínszögek! Nélkülük nem marad a helyén a sín.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="6" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_6.jpg" alt="Csőri a fészkében ül a kincsei között, Anti kedvesen beszél hozzá, lent Bandi egy sínszöget tart fel" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Csőri kincsei</h2>
+            <p>Bandi körülnézett. A fűben egy sínszög csillogott! Kicsit arrébb még egy, aztán egy magas nyírfa tetején is megcsillant valami. – Ott egy fészek! – mutatta Bandi.</p>
+            <p>Anti fürgén felmászott a fára. A fészekben Csőri ült a kincsei között: volt ott üveggyöngy, egy kis kanál, egy aranygomb és az összes sínszög.</p>
+            <p>– Ezek a vonat szögei, Csőri – mondta kedvesen Anti. – Nélkülük a Makkexpressz nem tud menni.</p>
+            <p>Csőri lehajtotta a fejét. – Azt hittem, kincsek… Bocsánat! Visszaadom mindet.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="7" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_7.jpg" alt="Bandi a horgászbotjával kihúzza a sínszöget a patakból, egy kis hal és Csőri nézik" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>A horgászbot</h2>
+            <p>Csőri a csőrében hordta vissza a szögeket. Az utolsó azonban kicsúszott a csőréből, és csobb! – beleesett a patakba.</p>
+            <p>– Semmi baj – mondta Bandi. Előkapta a horgászbotját, megpödörte a bajuszát, és bedobta a horgot. Egyszer, kétszer… harmadszorra a horog beleakadt valamibe. – Megvan! – kiáltotta, és kihúzta a vízből a csillogó szöget.</p>
+            <p>Egy kis hal kidugta a fejét a vízből, és csodálkozva nézte, mi akadt Bandi horgára.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="8" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_8.jpg" alt="Hódi új talpfát hoz, Vendel bácsi a földet egyengeti, Bandi a szögeket veri be, Anti és Csőri segítenek" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Lépésről lépésre</h2>
+            <p>Nekiláttak a javításnak. Az egyik talpfa elrepedt, de ekkor a fák közül egy nagy, barna hód cammogott elő, egy egyenes kis farönkkel a hóna alatt. – Hódi vagyok! Hallottam, hogy baj van – mondta.</p>
+            <p>Vendel bácsi a lapátmancsaival elegyengette a földet, Hódi a helyére tette az új talpfát, Anti és Csőri adogatták a szögeket, Bandi pedig egy kis kalapáccsal beverte őket. Kopp, kopp, kopp!</p>
+            <p>– Lépésről lépésre, öcsém! – mondta Bandi, és a sín újra egyenesen állt.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="9" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_9.jpg" alt="A Makkexpressz arany szikrák között lebeg a ragyogó sín fölött, a barátok ámulva nézik" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>A varázssín</h2>
+            <p>A vonat azonban még mindig ott állt a sín mellett. – Ez túl nehéz – sóhajtott Vendel bácsi. – Ezt még Hódi sem tudja visszaemelni.</p>
+            <p>Bandi megpödörte a bajuszát. – Egy igazi manó sosem adja fel! – Elővette a varázsporos tasakját, és egy csipetnyit a sínre fújt. Blublublu!</p>
+            <p>A sín aranyosan felragyogott, a Makkexpressz lassan a levegőbe emelkedett, lebegett egy kicsit, aztán puhán visszaereszkedett a sínre. Katt! Minden kerék a helyére került.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="10" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_10.jpg" alt="Vendel bácsi aranysípot akaszt Bandi nyakába, Bandi belefúj, a többiek ünnepelnek" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Bandi, a kalauz</h2>
+            <p>Mindenki ujjongott. Tüsi tapsolt, a nyuszik ugráltak, Hódi a farkával csapkodta a földet, Csőri pedig boldogan csacsogott.</p>
+            <p>Vendel bácsi elővett a zsebéből egy kis aranysípot, és Bandi nyakába akasztotta. – Mostantól te vagy a Makkexpressz tiszteletbeli kalauza! – mondta. Bandi belefújt: Tütüüü!</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="11" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_11.jpg" alt="A vonat újra pöfékel az erdőben, egy rókamama és két kölyke játszik, egy mókus makkot dob Bandinak" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Tovább az erdőben</h2>
+            <p>A Makkexpressz újra pöfékelt. Csőri a vonat mellett repült, Hódi a patakpartról integetett utánuk. A kanyarban, ahol a baleset történt, a sín még most is halvány aranyfényben csillogott.</p>
+            <p>A páfrányok között egy rókamama és két rókakölyke hancúrozott, egy mókus pedig köszönésképpen egy makkot dobott le a fáról, egyenesen Bandi ölébe.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="12" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_12.jpg" alt="Piknik a tóparton: Bandi hagymás babot szed, mindenki nevet, Puhi majdnem beleesik a tóba" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Piknik a tóparton</h2>
+            <p>A végállomás egy kis tó partján volt, a víz tükrében felhők úsztak. Bandi kinyitotta a kosarat, és mindenkinek szedett a hagymás babból, paradicsommal. Csőrinek is jutott, Vendel bácsi pedig háromszor is repetázott.</p>
+            <p>– Ez a legjobb kirándulás a világon! – mondta Tüsi. Bandi egy nagyot pukizott, és mindenki úgy nevetett, hogy Puhi majdnem beleesett a tóba.</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="13" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_13.jpg" alt="Éjszaka a vonat begördül a Gombakapu melletti állomásra, Tüsi alszik, Bandi halkan megfújja a sípot" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Hazafelé a csillagok alatt</h2>
+            <p>Este a Makkexpressz visszafelé zakatolt. Csőri már hazarepült a fészkébe, Tüsi pedig gombóccá gömbölyödve aludt a sárga kocsiban.</p>
+            <p>Amikor a vonat begördült a Gombakapu melletti állomásra, Bandi még egyszer megfújta az aranysípot, de csak halkan, hogy Tüsit fel ne ébressze. Tütü…</p>
+          </div>
+        </section>
+
+        <section class="page" data-page="14" hidden>
+          <figure class="illus">
+            <img src="images/vonat/vonat_oldal_14.jpg" alt="Bandi az ágyában alszik a falban lévő kis szobájában, a polcon az aranysíp, álmában a Makkexpressz a csillagok között jár" loading="lazy">
+          </figure>
+          <div class="story-text">
+            <h2>Otthon</h2>
+            <p>Bandi otthon, a falban lévő kis szobájában a polcra tette az aranysípot, a horgászbotot pedig az ajtó mellé támasztotta. – Holnap vasárnap – mosolygott. – Megyek horgászni.</p>
+            <p>Ásított egy nagyot, bebújt a zöld takaró alá, és arról álmodott, hogy a Makkexpressz arany síneken repül a csillagok között.</p>
+            <p style="font-family:var(--font-display); color:var(--accent); font-weight:700; margin-top:14px;">Vége</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <nav class="controls">
+      <button id="prevBtn" class="navbtn" aria-label="Előző oldal" disabled>←</button>
+      <div class="dots" id="dots"></div>
+      <button id="nextBtn" class="navbtn" aria-label="Következő oldal">→</button>
+    </nav>
+    <p class="pagenum" id="pagenum" aria-live="polite"></p>
+  </div>
+
+</div>
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var total = pages.length;
+  var current = 0;
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var dotsWrap = document.getElementById('dots');
+  var pagenum = document.getElementById('pagenum');
+
+  pages.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', (i+1) + '. oldal');
+    d.addEventListener('click', function(){ goTo(i); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function render(){
+    pages.forEach(function(p, i){ p.hidden = (i !== current); });
+    dots.forEach(function(d, i){ d.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    pagenum.textContent = (current + 1) + '. oldal / ' + total;
+  }
+
+  function goTo(i){
+    current = Math.max(0, Math.min(total - 1, i));
+    render();
+  }
+
+  prevBtn.addEventListener('click', function(){ goTo(current - 1); });
+  nextBtn.addEventListener('click', function(){ goTo(current + 1); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+    if (e.key === 'ArrowRight') goTo(current + 1);
+  });
+
+  // lapozás húzással (telefonon)
+  var sx = null, sy = null;
+  var frame = document.querySelector('.page-frame');
+  frame.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  frame.addEventListener('touchend', function(e){
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goTo(current + (dx < 0 ? 1 : -1));
+    sx = null;
+  });
+
+  render();
+})();
+</script>
+</body></html>
